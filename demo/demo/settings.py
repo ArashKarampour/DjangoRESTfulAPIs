@@ -73,9 +73,25 @@ WSGI_APPLICATION = 'demo.wsgi.application'
 # https://docs.djangoproject.com/en/2.1/ref/settings/#databases
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    }
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DATABASE_NAME', 'shop_db'),
+        'USER': os.getenv('DATABASE_USER', 'db_user'),
+        'PASSWORD': os.getenv('DATABASE_PASSWORD', 'db_password'),
+        'HOST': os.getenv('DATABASE_HOST', '127.0.0.1'),
+        'PORT': os.getenv('DATABASE_PORT', '5432'),
+    },
+    'readreplica': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('REPLICA_DATABASE_NAME', 'shop_db'),
+        'USER': os.getenv('REPLICA_DATABASE_USER', 'db_user'),
+        'PASSWORD': os.getenv('REPLICA_DATABASE_PASSWORD', 'db_password'),
+        'HOST': os.getenv('REPLICA_DATABASE_HOST', '127.0.0.1'),
+        'PORT': os.getenv('REPLICA_DATABASE_PORT', '6543'),
+    },
+    # 'default': {
+    #     'ENGINE': 'django.db.backends.sqlite3',
+    #     'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+    # }
 }
 
 # Password validation
