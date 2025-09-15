@@ -5,7 +5,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 
 class ProductListAPI(ListAPIView):
-    queryset = Product.objects.all()
+    queryset = Product.objects.all().using('readreplica')
     serializer_class = ProductSerializer
     # whith filters in djagno we can filter the results based on the fields of the model and see the results in the browsable API and in the url like this for example : http://127.0.0.1:8000/api/v1/products/?id=1
     filter_backends = (DjangoFilterBackend, SearchFilter)
@@ -18,7 +18,7 @@ class ProductListAPI(ListAPIView):
         
         if on_sale is  None:
             return super().get_queryset()
-        queryset = Product.objects.all()
+        queryset = Product.objects.all().using('readreplica')
         if on_sale.lower() == 'true':
             from django.utils import timezone
             now = timezone.now()
