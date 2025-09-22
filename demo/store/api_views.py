@@ -5,11 +5,32 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 
 # we have 3 types of pagination in DRF : PageNumberPagination, LimitOffsetPagination, CursorPagination
-from rest_framework.pagination import LimitOffsetPagination
-# it works like this : http://localhost:8000/api/v1/products/?limit=2&offset=3 limit means how many results to return and offset means how many results to skip
-class PaginationProducts(LimitOffsetPagination):
+from rest_framework.pagination import LimitOffsetPagination, PageNumberPagination, CursorPagination
+# it works like this : http://localhost:8000/api/v1/products/?limit=2&offset=2 limit means how many results to return and offset means how many results to skip
+class PaginationProductsLimitOffset(LimitOffsetPagination):
     default_limit = 10
     max_limit = 100
+    # limit_query_param = 'limit' # allow the client to set the limit using this query parameter
+    # offset_query_param = 'offset' # allow the client to set the offset using this query parameter
+
+# it works like this : http://localhost:8000/api/v1/products/?page=1&page_size=2 page is the page number and page_size is how many results to return per page
+class PaginationProductsPageNumber(PageNumberPagination):
+    page_size = 10 # default page size
+    page_size_query_param = 'page_size' # allow the client to set the page size using this query parameter
+    max_page_size = 100     # maximum page size that the client can set
+    # page_query_param = 'page' # allow the client to set the page number using this query parameter
+
+# 3 steps to use cursor pagination :
+# 1. add ordering field to the model (by default it is created field in the model)
+# 2. use migrate and makemigrations commands to create the ordering field in the database and set default for created
+# 3. add the class below and set the pagination_class in the view to use it
+#  read how to use it and more options here : https://www.django-rest-framework.org/api-guide/pagination/#cursorpagination
+# also see the pdf for pagination saved from the linkedin learning course
+class ProductsPaginationCursor(CursorPagination): # read more about it here : https://www.django-rest-framework.org/api-guide/pagination/#cursorpagination
+    page_size = 10
+    # ordering = 'id' # we can order the results by any field of the model, in this case we are ordering by id
+    # cursor_query_param = 'cursor' # allow the client to set the cursor using this query parameter
+
 
 class ProductListAPI(ListAPIView):
     queryset = Product.objects.all().using('readreplica') # we are using a read replica database to offload read operations from the primary database
@@ -18,7 +39,8 @@ class ProductListAPI(ListAPIView):
     filter_backends = (DjangoFilterBackend, SearchFilter)
     filterset_fields = ('id',) # <- use filterset_fields instead of filter_fields from djagno 3.9 and above
     search_fields = ('name', 'description') # <- this will add a search box in the browsable API and we can search for products by name or description (it actually kind of binds the search query to the name and description fields of the model)
-    pagination_class = PaginationProducts
+    # pagination_class = PaginationProductsLimitOffset
+    pagination_class = PaginationProductsPageNumber
 
     # we can also override the get_queryset method to filter the results based on some custom logic like this for example to filter the products that are on sale only
     def get_queryset(self):
