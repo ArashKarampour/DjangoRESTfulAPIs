@@ -1,4 +1,5 @@
-from rest_framework.generics import ListAPIView
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import ListAPIView, CreateAPIView
 from store.models import Product
 from store.serializers import ProductSerializer
 from django_filters.rest_framework import DjangoFilterBackend
@@ -31,7 +32,7 @@ class ProductsPaginationCursor(CursorPagination): # read more about it here : ht
     # ordering = 'id' # we can order the results by any field of the model, in this case we are ordering by id
     # cursor_query_param = 'cursor' # allow the client to set the cursor using this query parameter
 
-
+# listing products using ListAPIView (get request)
 class ProductListAPI(ListAPIView):
     queryset = Product.objects.all().using('readreplica') # we are using a read replica database to offload read operations from the primary database
     serializer_class = ProductSerializer
@@ -55,3 +56,17 @@ class ProductListAPI(ListAPIView):
             queryset = queryset.filter(sale_start__lte=now, sale_end__gte=now) # we should change a products sale_end to a future date to see the results
         return queryset
 
+# adding a new product using CreateAPIView (post request)
+class ProductCreateAPI(CreateAPIView):
+    serializer_class = ProductSerializer
+
+    # overriding the create method to add custom validation like this for example to validate that the price is greater than 0.0  
+    def create(self, request, *args, **kwargs):
+        try:
+            price = request.data.get('price')
+            if price is not None and float(price) <= 0.0:
+                raise ValidationError({'price': 'Price must be greater than $0.0.'})
+        except ValueError: # to catch the error if the price is not a valid number so the request doesn't fail with 500 internal server error if request.data.get('price') is not a number (is not there)
+            raise ValidationError({'price': 'Price must be a valid number.'})
+    
+        return super().create(request, *args, **kwargs)

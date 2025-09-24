@@ -1,0 +1,9 @@
+curl -X POST http://localhost:8000/api/v1/products/new -d price=1.00 -d name='My Product' -d description='Hello World'
+
+check this for curl post:
+https://chatgpt.com/share/68d3f0b6-8cf4-8002-baaf-6d464a89eca2
+
+check this if error occured when trying to post:
+https://chatgpt.com/share/68d3f0a0-ffcc-8002-86a9-a879943a14f2
+
+You can also use the django restframework interface in the browser with the url and you can use the form
