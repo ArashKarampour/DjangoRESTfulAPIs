@@ -1,5 +1,5 @@
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView
+from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView, RetrieveAPIView
 from store.models import Product
 from store.serializers import ProductSerializer
 from django_filters.rest_framework import DjangoFilterBackend
@@ -85,3 +85,22 @@ class ProductDeleteAPI(DestroyAPIView):
             from django.core.cache import cache
             cache.delete(f'product_data_{product_id}')
         return response # if the the product was delete the content will be empty with 204 status code
+    
+# getting a single product using RetrieveAPIView (get request)
+class ProductDetailAPI(RetrieveAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    lookup_field = 'id'
+
+
+    # overriding the get method to use cache to store the product data if the cache is used to store the product list
+    def get(self, request, *args, **kwargs):
+        product_id = request.data.get('id')
+        from django.core.cache import cache
+        # product_data = cache.get(f'product_data_{product_id}')
+        # if product_data is not None:
+        #     return Response(product_data)
+        response = super().get(request, *args, **kwargs)
+        if response.status_code == 200:
+            cache.set(f'product_data_{product_id}', response.data, timeout=60*15) # cache the product data for 15 minutes
+        return response
