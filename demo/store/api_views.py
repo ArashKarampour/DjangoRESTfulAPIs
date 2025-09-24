@@ -1,5 +1,5 @@
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListAPIView, CreateAPIView
+from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView
 from store.models import Product
 from store.serializers import ProductSerializer
 from django_filters.rest_framework import DjangoFilterBackend
@@ -70,3 +70,18 @@ class ProductCreateAPI(CreateAPIView):
             raise ValidationError({'price': 'Price must be a valid number.'})
     
         return super().create(request, *args, **kwargs)
+    
+# deleting a product using DestroyAPIView (delete request)
+class ProductDeleteAPI(DestroyAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    lookup_field = 'id'
+
+    # overriding the delete method to clear the cache after deleting a product if the cache is used to store the product list
+    def delete(self, request, *args, **kwargs):
+        product_id = request.data.get('id')
+        response = super().delete(request, *args, **kwargs)
+        if response.status_code == 204: # if the product was deleted successfully delete the cache for that product
+            from django.core.cache import cache
+            cache.delete(f'product_data_{product_id}')
+        return response # if the the product was delete the content will be empty with 204 status code

@@ -9,6 +9,7 @@ import store.api_views
 urlpatterns = [
     path('api/v1/products/', store.api_views.ProductListAPI.as_view(), name='api-product-list'),
     path('api/v1/products/new', store.api_views.ProductCreateAPI.as_view(), name='api-product-create'),
+    path('api/v1/products/<int:id>/delete', store.api_views.ProductDeleteAPI.as_view(), name='api-product-delete'),
 
     path('admin/', admin.site.urls),
     path('products/<int:id>/', store.views.show, name='show-product'),
