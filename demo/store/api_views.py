@@ -26,7 +26,7 @@ class PaginationProductsPageNumber(PageNumberPagination):
 # 3. add the class below and set the pagination_class in the view to use it
 #  read how to use it and more options here : https://www.django-rest-framework.org/api-guide/pagination/#cursorpagination
 # also see the pdf for pagination saved from the linkedin learning course
-class ProductsPaginationCursor(CursorPagination): # read more about it here : https://www.django-rest-framework.org/api-guide/pagination/#cursorpagination
+class ProductsPaginationCursor(CursorPagination): # read more about it here : https://www.django-rest-framework.org/api-guide/pagination/#cursorpagination .Also see this for more explaination: https://medium.com/@KaziMushfiq1234/cursorpagination-in-django-rest-framework-80663ed60648 and also see this to know how to use it with frontend framwork like angular: https://chatgpt.com/share/68d3dc29-fc90-8002-807c-9742ac722f23
     page_size = 10
     # ordering = 'id' # we can order the results by any field of the model, in this case we are ordering by id
     # cursor_query_param = 'cursor' # allow the client to set the cursor using this query parameter
