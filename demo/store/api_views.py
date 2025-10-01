@@ -1,5 +1,5 @@
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView, RetrieveAPIView, UpdateAPIView
+from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView, RetrieveAPIView, UpdateAPIView, RetrieveUpdateDestroyAPIView
 from store.models import Product
 from store.serializers import ProductSerializer
 from django_filters.rest_framework import DjangoFilterBackend
@@ -119,3 +119,31 @@ class ProductUpdateAPI(UpdateAPIView):
             raise ValidationError({'price': 'Price must be a valid number.'})
     
         return super().update(request, *args, **kwargs)
+    
+
+class ProductRetrieveUpdateDestroyAPI(RetrieveUpdateDestroyAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    lookup_field = 'id'
+
+    def delete(self, request, *args, **kwargs): # this is the same code as in the ProductDeleteAPI class above
+        product_id = request.data.get('id')
+        response = super().delete(request, *args, **kwargs)
+        if response.status_code == 204: 
+            from django.core.cache import cache
+            cache.delete(f'product_data_{product_id}')
+        return response
+    
+    def update(self, request, *args, **kwargs):
+        response = super().update(request, *args, **kwargs)
+        if response.status_code == 200:
+            product = response.data
+            from django.core.cache import cache
+            cache.set(f'product_data_{product['id']}', {
+                'id': product['id'],
+                'name': product['name'],
+                'description': product['description'],
+                'price': product['price'],
+            }, timeout=60*15) # update the cache for that product for 15 minutes
+
+        return response
