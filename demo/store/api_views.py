@@ -1,5 +1,5 @@
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView, RetrieveAPIView
+from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView, RetrieveAPIView, UpdateAPIView
 from store.models import Product
 from store.serializers import ProductSerializer
 from django_filters.rest_framework import DjangoFilterBackend
@@ -104,3 +104,18 @@ class ProductDetailAPI(RetrieveAPIView):
         if response.status_code == 200:
             cache.set(f'product_data_{product_id}', response.data, timeout=60*15) # cache the product data for 15 minutes
         return response
+
+class ProductUpdateAPI(UpdateAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    lookup_field = 'id'
+
+    def update(self, request, *args, **kwargs):
+        try:
+            price = request.data.get('price')
+            if price is not None and float(price) <= 0.0:
+                raise ValidationError({'price': 'Price must be greater than $0.0.'})
+        except ValueError: # to catch the error if the price is not a valid number so the request doesn't fail with 500 internal server error if request.data.get('price') is not a number (is not there)
+            raise ValidationError({'price': 'Price must be a valid number.'})
+    
+        return super().update(request, *args, **kwargs)

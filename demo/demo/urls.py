@@ -11,6 +11,7 @@ urlpatterns = [
     path('api/v1/products/new', store.api_views.ProductCreateAPI.as_view(), name='api-product-create'),
     path('api/v1/products/<int:id>/delete', store.api_views.ProductDeleteAPI.as_view(), name='api-product-delete'),
     path('api/v1/products/<int:id>/', store.api_views.ProductDetailAPI.as_view(), name='api-product-detail'),
+    path('api/v1/products/<int:id>/update', store.api_views.ProductUpdateAPI.as_view(), name='api-product-update'),
 
     path('admin/', admin.site.urls),
     path('products/<int:id>/', store.views.show, name='show-product'),
