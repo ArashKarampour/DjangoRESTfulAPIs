@@ -10,7 +10,12 @@ class ProductSerializer(serializers.ModelSerializer):
     # description = serializers.CharField(required=False, allow_blank=True, max_length=1000) # making description field optional and allowing blank values
     description = serializers.CharField(required=True, allow_blank=False , min_length=2 , max_length=1000)
     cart_items = serializers.SerializerMethodField() # adding a new field to show how many cart items are associated with this product using SerializerMethodField see also : https://www.django-rest-framework.org/api-guide/fields/#serializermethodfield
-    
+    # price = serializers.FloatField(min_value=1.00, max_value=100000.00)
+    price = serializers.DecimalField(
+        min_value=1.00, max_value=100000.00, 
+        max_digits=None, decimal_places=2
+        ) # using DecimalField for more precise representation of price values
+
     class Meta: # this the Django REST framework convention class to look for the model and the fields to serialize see: https://www.django-rest-framework.org/api-guide/serializers/#modelserializer
         model = Product
         # fields = ('id', 'name', 'description', 'price', 'sale_start', 'sale_end')
@@ -31,6 +36,9 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class CartItemSerializer(serializers.ModelSerializer):
+
+    quantity = serializers.IntegerField(min_value=1, max_value=100) # adding validation to the quantity field
+
     class Meta:
         model = ShoppingCartItem
         fields = "__all__"
