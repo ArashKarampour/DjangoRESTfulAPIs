@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from store.models import Product
+from store.models import Product, ShoppingCartItem
 
 class ProductSerializer(serializers.ModelSerializer):
 
@@ -9,6 +9,7 @@ class ProductSerializer(serializers.ModelSerializer):
     current_price = serializers.FloatField(read_only=True)
     # description = serializers.CharField(required=False, allow_blank=True, max_length=1000) # making description field optional and allowing blank values
     description = serializers.CharField(required=True, allow_blank=False , min_length=2 , max_length=1000)
+    cart_items = serializers.SerializerMethodField() # adding a new field to show how many cart items are associated with this product using SerializerMethodField see also : https://www.django-rest-framework.org/api-guide/fields/#serializermethodfield
     
     class Meta: # this the Django REST framework convention class to look for the model and the fields to serialize see: https://www.django-rest-framework.org/api-guide/serializers/#modelserializer
         model = Product
@@ -23,3 +24,13 @@ class ProductSerializer(serializers.ModelSerializer):
     #     data['is_on-sale'] = instance.is_on_sale()
     #     data['current_price'] = instance.current_price()
     #     return data
+    
+    def get_cart_items(self, obj):
+        items = ShoppingCartItem.objects.filter(product=obj)
+        return CartItemSerializer(items, many=True).data # with many it means items is a list not just an item and the data returns the result as dict usually or see :https://chatgpt.com/share/68dd02fd-ae8c-8002-8cbf-397b58d01a20
+
+
+class CartItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ShoppingCartItem
+        fields = "__all__"
