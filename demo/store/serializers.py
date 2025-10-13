@@ -42,3 +42,10 @@ class CartItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = ShoppingCartItem
         fields = "__all__"
+
+# creating a serializer with composite fields not directly related to a model: https://www.django-rest-framework.org/api-guide/fields/#composite-fields
+class ProductStatSerializer(serializers.Serializer): # using Serializer class instead of ModelSerializer when we don't have a model to serialize see also : https://www.django-rest-framework.org/api-guide/serializers/#serializer
+    stats = serializers.DictField(child=serializers.ListField(child=serializers.IntegerField())) # this will serialize a dictionary with string keys and list of integers as values
+# Note: The keys in DictField are always assumed to be string values.
+# the result will look like this : {"stats": {"2023-10-01": [5, 10, 15], "2023-10-02": [3, 6, 9]}} if we set the keys to be date strings and the values to be list of integers
+# see api_views.py to see how to use this serializer

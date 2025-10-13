@@ -1,7 +1,8 @@
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView, RetrieveAPIView, UpdateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import ListAPIView, CreateAPIView, DestroyAPIView, RetrieveAPIView, UpdateAPIView, RetrieveUpdateDestroyAPIView, GenericAPIView
+from rest_framework.response import Response
 from store.models import Product
-from store.serializers import ProductSerializer
+from store.serializers import ProductSerializer, ProductStatSerializer
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 
@@ -147,3 +148,21 @@ class ProductRetrieveUpdateDestroyAPI(RetrieveUpdateDestroyAPIView):
             }, timeout=60*15) # update the cache for that product for 15 minutes
 
         return response
+    
+# see this how the api views are created by extending the GenericAPIView and mixins : https://chatgpt.com/share/68ecbdd5-db50-8002-8c6c-62ff2ac1ec19 , https://www.django-rest-framework.org/api-guide/generic-views/#concrete-view-classes
+# you also check and see each of the CreateAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView, DestroyAPIView, RetrieveUpdateDestroyAPIView classes to see how they are implemented by extending the GenericAPIView and mixins
+class ProductStatsAPI(GenericAPIView):
+    serializer_class = ProductStatSerializer
+    lookup_field = 'id'
+    queryset = Product.objects.all()
+
+    def get(self, request, format=None, id=None): # it allways returns the same thing for all products
+        product = self.get_object()
+        serializer = ProductStatSerializer({
+            'stats': {
+                '2023-10-01': [5, 10, 15],
+                '2023-10-02': [3, 6, 9]
+            }
+        })
+        return Response(serializer.data)
+
