@@ -12,13 +12,13 @@ class ProductSerializer(serializers.ModelSerializer):
     cart_items = serializers.SerializerMethodField() # adding a new field to show how many cart items are associated with this product using SerializerMethodField see also : https://www.django-rest-framework.org/api-guide/fields/#serializermethodfield
     # price = serializers.FloatField(min_value=1.00, max_value=100000.00)
     price = serializers.DecimalField(
-        min_value=1.00, max_value=100000.00, 
+        min_value=1, max_value=100000, 
         max_digits=None, decimal_places=2
         ) # using DecimalField for more precise representation of price values
     
     # adding photo to the serializer
-    photo = serializers.ImageField(required=False, allow_null=False)
-    warranty = serializers.FileField(write_only=True) # adding a file field to upload warranty document for the product, write_only means that this field will not be included in the serialized data when retrieving a product in other words it will be used only when creating or updating a product but it won't be saved in the database as it is not a field in the model. But this could be combined with the update or create methods to save the file somewhere else or to show in the response after uploading it. see the update method below for an example of how to use it.
+    photo = serializers.ImageField(required=False, allow_null=True)
+    warranty = serializers.FileField(write_only=True, required=False) # adding a file field to upload warranty document for the product, write_only means that this field will not be included in the serialized data when retrieving a product in other words it will be used only when creating or updating a product but it won't be saved in the database as it is not a field in the model. But this could be combined with the update or create methods to save the file somewhere else or to show in the response after uploading it. see the update method below for an example of how to use it.
 
     class Meta: # this the Django REST framework convention class to look for the model and the fields to serialize see: https://www.django-rest-framework.org/api-guide/serializers/#modelserializer
         model = Product
@@ -45,6 +45,10 @@ class ProductSerializer(serializers.ModelSerializer):
             instance.description += "\n\nWarranty document Infromation:\n"
             instance.description += b'; '.join(validated_data['warranty'].readlines()).decode() # reading the uploaded file and appending its content to the description field of the product instance (reading bytes and joining with bytes and then decoding to string)
         return instance
+    
+    def create(self, validated_data):
+        validated_data.pop('warranty', None)  # removing the warranty field from the validated_data dictionary as it is not a field in the Product model None is added to avoid KeyError if warranty is not provided
+        return Product.objects.create(**validated_data)
 
 class CartItemSerializer(serializers.ModelSerializer):
 
