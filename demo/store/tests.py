@@ -1,5 +1,6 @@
 # for tests just change the database to sqlite3 in settings.py for tests to run without needing a postgres database with erros for id sequence problems
-
+# check this one could be a possible fix for postgres tests problems for id sequence error : https://forum.codewithmosh.com/t/django-saving-objects/12511/10 :
+# check this in postgresql: select setval(‘store_product_id_seq’, (select max(id) from store_product), true);
 from rest_framework.test import APITestCase
 
 from store.models import Product
