@@ -15,12 +15,16 @@ class ProductSerializer(serializers.ModelSerializer):
         min_value=1.00, max_value=100000.00, 
         max_digits=None, decimal_places=2
         ) # using DecimalField for more precise representation of price values
+    
+    # adding photo to the serializer
+    photo = serializers.ImageField(required=False, allow_null=False)
+    warranty = serializers.FileField(write_only=True) # adding a file field to upload warranty document for the product, write_only means that this field will not be included in the serialized data when retrieving a product in other words it will be used only when creating or updating a product but it won't be saved in the database as it is not a field in the model. But this could be combined with the update or create methods to save the file somewhere else or to show in the response after uploading it. see the update method below for an example of how to use it.
 
     class Meta: # this the Django REST framework convention class to look for the model and the fields to serialize see: https://www.django-rest-framework.org/api-guide/serializers/#modelserializer
         model = Product
         # fields = ('id', 'name', 'description', 'price', 'sale_start', 'sale_end')
-        exclude = ['photo']
-        # fields = '__all__' # to include all the fields of the model
+        # exclude = ['photo']
+        fields = '__all__' # to include all the fields of the model
 
     # # overriding the to_representation method for changing the default serilization like adding new fields or slight change in serilization process see also : https://www.django-rest-framework.org/api-guide/serializers/#advanced-serializer-usage
     # def to_representation(self, instance):
@@ -33,7 +37,14 @@ class ProductSerializer(serializers.ModelSerializer):
     def get_cart_items(self, obj):
         items = ShoppingCartItem.objects.filter(product=obj)
         return CartItemSerializer(items, many=True).data # with many it means items is a list not just an item and the data returns the result as dict usually or see :https://chatgpt.com/share/68dd02fd-ae8c-8002-8cbf-397b58d01a20
-
+    
+# overriding the update method to handle the warranty file upload and append its content to the description field of the product instance
+# the validated_data parameter contains the data that has been validated by the serializer including the warranty file if it was uploaded
+    def update(self, instance, validated_data): 
+        if validated_data.get('warranty', None): # checking if the warranty file was uploaded if it was not uploaded it will be None
+            instance.description += "\n\nWarranty document Infromation:\n"
+            instance.description += b'; '.join(validated_data['warranty'].readlines()).decode() # reading the uploaded file and appending its content to the description field of the product instance (reading bytes and joining with bytes and then decoding to string)
+        return instance
 
 class CartItemSerializer(serializers.ModelSerializer):
 
