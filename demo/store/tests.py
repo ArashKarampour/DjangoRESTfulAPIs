@@ -63,3 +63,16 @@ class ProductListTestCase(APITestCase):
         self.assertIsNone(response.data['previous'])
         self.assertEqual(response.data['count'], prodcut_counts)
         self.assertEqual(len(response.data['results']), prodcut_counts)
+
+class ProductUpdateTestCase(APITestCase):
+    def test_update_product(self):
+        product = Product.objects.first()
+        response = self.client.patch(
+            f'/api/v1/products/{product.id}/update',
+            {
+                'name' : 'updated Product Name',
+                'descriptin' : 'updated description',
+                'price' : '543.21',
+            }, 
+            format='json')
+        self.assertEqual(response.data['name'], 'updated Product Name')

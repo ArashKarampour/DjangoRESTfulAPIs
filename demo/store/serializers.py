@@ -44,7 +44,7 @@ class ProductSerializer(serializers.ModelSerializer):
         if validated_data.get('warranty', None): # checking if the warranty file was uploaded if it was not uploaded it will be None
             instance.description += "\n\nWarranty document Infromation:\n"
             instance.description += b'; '.join(validated_data['warranty'].readlines()).decode() # reading the uploaded file and appending its content to the description field of the product instance (reading bytes and joining with bytes and then decoding to string)
-        return instance
+        return super().update(instance, validated_data)
     
     def create(self, validated_data):
         validated_data.pop('warranty', None)  # removing the warranty field from the validated_data dictionary as it is not a field in the Product model None is added to avoid KeyError if warranty is not provided
