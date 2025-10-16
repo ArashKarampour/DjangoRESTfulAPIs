@@ -35,7 +35,7 @@ class ProductsPaginationCursor(CursorPagination): # read more about it here : ht
 
 # listing products using ListAPIView (get request)
 class ProductListAPI(ListAPIView):
-    queryset = Product.objects.all().using('readreplica') # we are using a read replica database to offload read operations from the primary database
+    queryset = Product.objects.all()#.using('readreplica') # we are using a read replica database to offload read operations from the primary database
     serializer_class = ProductSerializer
     # whith filters in djagno we can filter the results based on the fields of the model and see the results in the browsable API and in the url like this for example : http://127.0.0.1:8000/api/v1/products/?id=1
     filter_backends = (DjangoFilterBackend, SearchFilter)
@@ -50,7 +50,7 @@ class ProductListAPI(ListAPIView):
         
         if on_sale is  None:
             return super().get_queryset()
-        queryset = Product.objects.all().using('readreplica') # we are using a read replica database to offload read operations from the primary database
+        queryset = Product.objects.all()#.using('readreplica') # we are using a read replica database to offload read operations from the primary database
         if on_sale.lower() == 'true':
             from django.utils import timezone
             now = timezone.now()

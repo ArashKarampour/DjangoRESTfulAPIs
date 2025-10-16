@@ -46,3 +46,20 @@ class ProductDestroyTestCase(APITestCase):
         )
         # or like this too assure the deleted product is deleted
         self.assertRaises(Product.DoesNotExist, Product.objects.get, id=product_id)
+
+
+# see: https://chatgpt.com/share/68f0cb6d-0c68-8002-8857-30ae5b8b8360
+# | Context         | Representation |
+# | --------------- | -------------- |
+# | Python object   | `None`         |
+# | Database column | `NULL`         |
+# | JSON / API      | `null`         |
+
+class ProductListTestCase(APITestCase):
+    def test_list_products(self):
+        prodcut_counts = Product.objects.count()
+        response = self.client.get('/api/v1/products/')
+        self.assertIsNone(response.data['next'])
+        self.assertIsNone(response.data['previous'])
+        self.assertEqual(response.data['count'], prodcut_counts)
+        self.assertEqual(len(response.data['results']), prodcut_counts)
