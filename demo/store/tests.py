@@ -71,8 +71,14 @@ class ProductUpdateTestCase(APITestCase):
             f'/api/v1/products/{product.id}/update',
             {
                 'name' : 'updated Product Name',
-                'descriptin' : 'updated description',
+                'description' : 'updated description',
                 'price' : '543.21',
             }, 
             format='json')
+        # print(response.data)
         self.assertEqual(response.data['name'], 'updated Product Name')
+
+# With DRF serializers:
+# PUT → uses serializer.update(instance, validated_data) expecting all fields.
+# PATCH → uses serializer.update(instance, validated_data) but partial=True, allowing missing fields to stay unchanged.
+
